@@ -116,6 +116,14 @@ docker compose exec dev bash
 
 이제 [1교시](docs/lessons/01_AI_개발_방식과_하네스.md)부터 순서대로 따라 한다.
 
+### 혼자 공부할 때
+
+1. **한 번에 한 교시만 한다.** 교시마다 2시간쯤 걸린다. 하루에 끝내지 못하면 커밋한 곳에서 멈춘다.
+2. **명령을 치기 전에 표시를 본다.** `[PS]` 는 윈도우 PowerShell, `[dev]` 는 컨테이너 안, `[AI]` 는 OpenCode 입력 칸이다.
+3. **체크 칸을 모두 확인한 뒤 다음 단계로 간다.** AI 의 답은 교안과 달라도 된다. 확인 결과가 맞아야 한다.
+4. **확인 문제는 먼저 답을 적고** [풀이](docs/answers.md)와 비교한다.
+5. **막히면** ① 그 교시의 "자주 만나는 오류" → ② [오류 해결 모음](docs/troubleshooting.md) → ③ 오류 전체를 붙여 AI 에게 질문 → ④ `sh scripts/checkpoint.sh 교시번호` 로 완성 예시 가져오기 순서로 한다.
+
 ---
 
 ## 5. 교시표
@@ -142,6 +150,7 @@ docker compose exec dev bash
 - [`docs/commands.md`](docs/commands.md) — 자주 쓰는 명령 모음 (어디에서 치는 명령인지 구분)
 - [`docs/glossary.md`](docs/glossary.md) — 용어 풀이
 - [`docs/troubleshooting.md`](docs/troubleshooting.md) — 오류 해결 모음
+- [`docs/answers.md`](docs/answers.md) — 교시별 실습·확인 문제 풀이
 - [`harness/README.md`](harness/README.md) — 하네스 문서 안내
 
 ---
@@ -219,7 +228,7 @@ harness-crud-lab/
 │
 └─ docs/
     ├─ lessons/                 12교시 안내서
-    ├─ commands.md, glossary.md, troubleshooting.md
+    ├─ commands.md, glossary.md, troubleshooting.md, answers.md
     └─ 하네스_엔지니어링_입문_학습교안.pdf
 ```
 

@@ -148,21 +148,25 @@ MARGIN = 18 * mm
 TEXT_W = PAGE_W - 2 * MARGIN
 
 
-def inline(text):
+def inline(text, code_color="#b5245e"):
     """**굵게**, `코드`, [글](링크), *기울임* 을 ReportLab 마크업으로 바꾼다."""
     text = re.sub(r"\[([^\]]+)\]\((?!\s)[^)]*\)", r"\1", text)  # [글](링크) → 글
-    parts = re.split(r"(`[^`]+`)", text)
+    codes = []
+
+    def keep(m):  # `코드` 를 잠시 빼 두고 자리표만 남긴다 (**굵은 글 안에 `코드`** 가 있어도 굵게 나오게)
+        codes.append(f'<font name="Mono" color="{code_color}">{fallback(escape(m.group(1)), "Mono", "Body")}</font>')
+        return "\x03" + chr(0xE000 + len(codes) - 1)
+
+    text = re.sub(r"`([^`]+)`", keep, text)
+    text = re.sub(r"\*\*(.+?)\*\*", "\x01\\1\x02", text)  # **굵게**
+    text = re.sub(r"(?<![\*\w])\*([^*\s][^*]*?)\*(?![\*\w])", r"\1", text)  # *기울임* → 그냥 글
     out = []
-    for p in parts:
-        if p.startswith("`") and p.endswith("`") and len(p) > 1:
-            code = fallback(escape(p[1:-1]), "Mono", "Body")
-            out.append(f'<font name="Mono" color="#b5245e">{code}</font>')
-            continue
-        p = re.sub(r"\*\*(.+?)\*\*", "\x01\\1\x02", p)  # **굵게**
-        p = re.sub(r"(?<![\*\w])\*([^*\s][^*]*?)\*(?![\*\w])", r"\1", p)  # *기울임* → 그냥 글
-        p = fallback(escape(p), "Body", "Mono")
-        p = p.replace("\\", '<font name="Mono">\\</font>')  # 맑은 고딕은 \ 를 ₩ 로 그린다
-        out.append(p)
+    for p in re.split("(\x03.)", text):
+        if p.startswith("\x03"):
+            out.append(codes[ord(p[1]) - 0xE000])
+        else:
+            p = fallback(escape(p), "Body", "Mono")
+            out.append(p.replace("\\", '<font name="Mono">\\</font>'))  # 맑은 고딕은 \ 를 ₩ 로 그린다
     return "".join(out).replace("\x01", "<b>").replace("\x02", "</b>")
 
 
@@ -269,7 +273,9 @@ def md_table(rows):
     widths = [min(max(w, 5), 58) + 3 for w in widths]
     total = sum(widths)
     colw = [TEXT_W * w / total for w in widths]
-    data = [[Paragraph(inline(c), S["cellh"] if (i == 0 and has_head) else S["cell"]) for c in r]
+    # 머리 칸은 바탕이 남색이라 코드 글자를 흰색으로 그린다
+    data = [[Paragraph(inline(c, "#ffffff"), S["cellh"]) if (i == 0 and has_head)
+             else Paragraph(inline(c), S["cell"]) for c in r]
             for i, r in enumerate(rows)]
     t = Table(data, colWidths=colw, repeatRows=1 if has_head else 0)
     style = [
@@ -554,6 +560,7 @@ def manuscript():
     parts.append(as_chapter(read("docs/commands.md"), "부록 D. 자주 쓰는 명령 모음"))
     parts.append(as_chapter(read("docs/glossary.md"), "부록 E. 용어 풀이"))
     parts.append(as_chapter(read("docs/troubleshooting.md"), "부록 F. 오류 해결 모음"))
+    parts.append(as_chapter(read("docs/answers.md"), "부록 G. 실습과 확인 문제 풀이"))
     return "\n\n".join(parts)
 
 

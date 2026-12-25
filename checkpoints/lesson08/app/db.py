@@ -12,7 +12,8 @@ import os
 import psycopg
 from psycopg.rows import dict_row
 
-# 7교시에 psql 로 직접 쳐 본 것과 같은 SQL 이다. 코드 안에 그대로 들어 있다.
+# 메모를 담을 표(테이블)를 만드는 SQL 이다. -- 뒤는 SQL 의 주석이다.
+# IF NOT EXISTS: 이미 있으면 만들지 않는다. 그래서 서버를 다시 켜도 메모가 지워지지 않는다.
 CREATE_TABLE_SQL = """
 CREATE TABLE IF NOT EXISTS memos (
     id          SERIAL PRIMARY KEY,                    -- 1, 2, 3 ... 자동으로 붙는 번호

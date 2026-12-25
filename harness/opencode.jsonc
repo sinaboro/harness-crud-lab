@@ -38,6 +38,11 @@
     // 되돌리기 어려운 명령도 금지.
     { "action": "shell", "resource": "git reset *", "effect": "deny" },
     { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+    // 명령으로 .env 를 들여다보는 길도 막는다. (예: cat .env, ls -la .env)
+    { "action": "shell", "resource": "*.env", "effect": "deny" },
+    { "action": "shell", "resource": "*.env *", "effect": "deny" },
+    // git diff 는 위에서 허용했지만, --no-index 를 붙이면 Git 이 관리하지 않는 파일(.env)까지 보여 준다.
+    { "action": "shell", "resource": "*--no-index*", "effect": "deny" },
 
     // ---------- 2. 파일 고치기(edit) ----------
     // app, tests 폴더는 자유롭게 고칠 수 있다(기본값이 allow).
@@ -62,6 +67,9 @@
     { "action": "read", "resource": "*.env", "effect": "deny" },
     { "action": "edit", "resource": "*.env", "effect": "deny" },
     { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    // grep(파일 속 글자 찾기)도 파일 내용을 보여 준다. 이 규칙의 resource 는 파일 이름이 아니라
+    // "찾는 글자"라서 .env 만 골라 막을 수 없다. 그래서 사람에게 물어보게 한다.
+    { "action": "grep", "resource": "*", "effect": "ask" },
 
     // ---------- 4. 인터넷 ----------
     // 웹 페이지를 가져오거나 검색하기 전에는 사람에게 물어본다.

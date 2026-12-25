@@ -8,7 +8,7 @@
 2. **오류 메시지의 마지막 줄을 읽는다.** 원인은 대부분 맨 아래에 있다.
 3. **로그를 본다.** 서버 문제는 `docker compose logs app --tail 30`, DB 문제는 `docker compose logs db --tail 30`.
 4. **바꾼 것을 되돌려 본다.** `git status` 로 무엇을 바꿨는지 보고, 방금 바꾼 것이 원인인지 확인한다.
-5. 그래도 모르면 **오류 전체를 붙여서** AI 나 강사에게 묻는다. "안 돼요"가 아니라 "이 명령을 쳤더니 이 출력이 나왔다".
+5. 그래도 모르면 **오류 전체를 붙여서** AI 에게 묻는다. (`ask_ai.py` 도 OpenCode 도 안 될 때는 웹의 AI 채팅을 쓴다. API 키는 붙이지 않는다.) "안 돼요"가 아니라 "이 명령을 쳤더니 이 출력이 나왔다".
 
 ---
 
@@ -38,7 +38,7 @@ initdb: error: could not change permissions of directory
 
 **해결.** 예비 설정으로 바꾼다. DB 데이터를 Docker 가 관리하는 저장 공간(이름 있는 볼륨)에 둔다.
 
-> ※ 아래 명령의 `Remove-Item` 은 데이터 폴더를 지운다. 그 안의 메모도 함께 사라진다. 8교시 전이라면 괜찮다. 메모를 지키고 싶다면 이 방법을 쓰기 전에 강사에게 먼저 묻는다.
+> ※ 아래 명령의 `Remove-Item` 은 데이터 폴더를 지운다. 그 안의 메모도 함께 사라진다. 8교시 전이라면 괜찮다. 8교시 뒤라서 메모가 아깝다면 **`Remove-Item` 줄을 빼고** 나머지만 친다. 예비 설정은 이 폴더를 쓰지 않으므로 남겨 두어도 된다. 다만 새 저장 공간은 빈 상태로 시작한다.
 
 **[PS]**
 
@@ -132,7 +132,7 @@ docker compose up -d
 | OpenCode 가 모델을 찾지 못한다 | `opencode.jsonc` 의 `"model"` 이 `openrouter/` 로 시작하는지 본다. OpenCode 안에서 `/models` 로 목록을 본다. |
 | OpenCode 가 설정 오류를 낸다 | `opencode.jsonc` 의 쉼표·중괄호가 깨졌다. `cp harness/opencode.jsonc opencode.jsonc` 로 다시 가져온다. |
 | OpenCode 가 `AGENTS.md` 를 따르지 않는 것 같다 | 파일이 맨 위 폴더에 있는지 본다. OpenCode 는 시작할 때 읽으므로 `/exit` 뒤 다시 연다. 대화가 길어졌으면 `/new` 로 새로 시작한다. |
-| 권한 규칙이 기대대로 막지 않는다 | 설정을 바꾼 뒤 OpenCode 를 다시 열었는지 본다. 그래도 그대로면 강사에게 알린다. 규칙의 `resource` 무늬가 맞지 않는 경우다. |
+| 권한 규칙이 기대대로 막지 않는다 | 설정을 바꾼 뒤 OpenCode 를 다시 열었는지 본다. 그대로면 `diff opencode.jsonc harness/opencode.jsonc` 로 완성본과 비교한다. 다르면 `cp harness/opencode.jsonc opencode.jsonc` 로 다시 가져온다. 직접 더한 규칙이라면 `resource` 의 `*` 자리와, 더 아래에 있는 규칙이 이기고 있지 않은지 본다. |
 | AI 의 답이 중간에 끊긴다 | 네트워크나 사용 한도 문제다. 같은 요청을 다시 보낸다. |
 | OpenCode 화면의 글자가 깨진다 | Windows Terminal 을 쓴다(시작 메뉴에서 "터미널"). 창이 너무 작으면 넓힌다. |
 
@@ -185,6 +185,7 @@ docker compose up -d
 | `pytest: command not found` | 윈도우에서 쳤다. dev 컨테이너에서 친다. |
 | `fixture 'client' not found` | `tests/conftest.py` 가 없거나 `client` 함수가 없다. |
 | 따로 돌리면 통과, 함께 돌리면 실패 | 테스트끼리 데이터를 공유한다. `conftest.py` 가 테스트마다 저장소를 비우는지 본다. |
+| `ruff` 가 `EXE002 The file is executable but no shebang is present` | 코드 잘못이 아니다. 윈도우 폴더의 파일이 컨테이너에서 실행 파일로 보여서 난다. `ruff.toml` 맨 아래에 `[lint]` 한 줄과 `extend-ignore = ["EXE"]` 한 줄을 더한다. (2026년 12월 25일 뒤에 내려받은 저장소에는 이미 들어 있다) |
 | `ruff` 가 `F401 imported but unused` | 가져오고 쓰지 않은 import 가 있다. 그 줄을 지운다. |
 | `ruff` 가 `F821 undefined name` | 정의하지 않은 이름을 썼다. 오타이거나 import 를 빠뜨렸다. |
 | `verify.sh` 는 통과하는데 동작이 요구사항과 다르다 | 그 요구사항을 확인하는 테스트가 없다. 테스트를 추가한다(11교시). |
@@ -211,7 +212,7 @@ docker compose up -d
 | 꾸밈이 없고 버튼이 동작하지 않는다 | `app.js`·`style.css` 가 404 다. F12 → Network 에서 확인하고 경로를 본다. |
 | 버튼을 눌러도 아무 일이 없다 | F12 → Console 의 빨간 글씨를 읽는다. |
 | 저장하면 화면이 깜빡이고 주소에 `?` 가 붙는다 | `event.preventDefault()` 가 없다. |
-| 시각이 9시간 어긋난다 | 서버는 세계 표준시로 준다. 화면에서 `toLocaleString("ko-KR")` 로 바꾼다. |
+| 시각이 9시간 어긋난다 | 응답 끝의 `Z` 는 세계 표준시, `+09:00` 은 한국 시각이라는 표시다. 화면에서 `new Date(…).toLocaleString("ko-KR")` 로 바꾸면 둘 다 한국 시각으로 보인다. |
 
 ---
 

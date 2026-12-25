@@ -7,7 +7,7 @@
          저장 버튼  → POST /memos   (수정 중이면 PUT /memos/{id})
          화면 열기  → GET /memos
          삭제 버튼  → DELETE /memos/{id}
-    3) 사용자가 쓴 글은 textContent 로 넣는다. (innerHTML 로 넣으면 글 속의 태그가 실행될 수 있다)
+    3) 사용자가 쓴 글은 textContent 로 넣는다. (글 속에 태그가 있어도 실행되지 않고 글자로만 보인다)
 */
 
 const form = document.getElementById("memo-form");

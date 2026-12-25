@@ -27,6 +27,9 @@ services:
       # [바인드 마운트] C 드라이브의 data\postgres 폴더 ↔ 컨테이너의 데이터 폴더
       # → 컨테이너를 지워도 메모 데이터는 C 드라이브에 남는다.
       - ./data/postgres:/var/lib/postgresql/data
+    # 끌 때 최대 1분까지 기다린다. (기본값은 10초)
+    # 왜 늘리는가: 윈도우 폴더에 쓰는 일은 느려서, 10초 안에 마무리를 못 하면 DB 가 강제로 꺼진다.
+    stop_grace_period: 1m
     healthcheck:
       # DB 가 "접속 받을 준비가 됐는지" 5초마다 확인한다.
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]

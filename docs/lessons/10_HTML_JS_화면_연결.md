@@ -156,7 +156,7 @@ grep -n "innerHTML" app/static/app.js
 grep -n -i "cdn\|https://\|http://" app/static/index.html app/static/app.js
 ```
 
-- [ ] 첫째 명령: 출력이 없다. (`innerHTML` 을 쓰지 않았다)
+- [ ] 첫째 명령: 출력이 없다. (`innerHTML` 을 쓰지 않았다) 출력된 줄이 `//` 나 `/* */` 안의 **주석**뿐이라면 괜찮다. 실행되는 코드에 있으면 고치게 한다.
 - [ ] 둘째 명령: 출력이 없다. (외부에서 가져오는 것이 없다)
 
 **화면 파일이 내려오는지 확인한다.**
@@ -221,7 +221,13 @@ POST 줄을 눌러 **Payload(페이로드)** 를 본다. 4교시에 `curl -d` �
 | 결과 | 뜻 |
 |---|---|
 | 목록에 `<b>굵게</b>` 가 **그대로 글자로** 보인다 (굵은 글씨가 아니다) | 정상이다. 사용자가 쓴 글은 글자로만 나온다 |
-| "굵게"만 굵은 글씨로 보인다 | 이상하다. 강사에게 알린다. 이 과정의 화면은 그렇게 만들지 않는다 |
+| "굵게"만 굵은 글씨로 보인다 | 고쳐야 한다. 글을 `innerHTML` 로 넣은 것이다. 아래 지시를 AI 에게 보낸다 |
+
+**[AI]** (굵은 글씨로 보였을 때만)
+
+```text
+제목에 <b>굵게</b> 를 넣었더니 글자가 아니라 굵은 글씨로 보여. 지시서 5번의 "textContent 로 넣는다"를 어겼어. app/static/app.js 에서 사용자 글을 넣는 곳을 모두 찾아 원인을 설명하고, 내가 "진행"이라고 하면 고쳐 줘.
+```
 
 이 글이 글자로만 나오는 이유는 자바스크립트의 한 줄에 있다. 5단계 (3)~(4)에서 그 줄을 찾는다.
 
@@ -353,6 +359,8 @@ form.addEventListener("submit", async (event) => {
 | 수정 저장 | | | |
 | 삭제 | | | |
 
+다 채운 뒤 [`docs/answers.md`](../answers.md)(PDF 는 부록 G)의 10교시와 비교한다.
+
 `harness/WORKLOG.md` 의 10교시 기록에 붙인다.
 
 ### 7단계. ⑤ 기록하고 저장하기 (5분)
@@ -408,10 +416,12 @@ OpenCode 를 `/exit` 로 닫는다.
 | 저장을 누르면 화면이 깜빡이고 주소 끝에 `?` 가 붙는다 | `event.preventDefault()` 가 없다. |
 | Console 에 `Cannot read properties of null` | 자바스크립트가 찾는 `id` 가 HTML 에 없다. 이름이 서로 같은지 본다. |
 | 목록에 `[object Object]` 가 보인다 | 객체를 통째로 글자로 넣었다. `memo.title` 처럼 항목을 꺼내야 한다. |
-| 시각이 9시간 어긋난다 | 서버는 세계 표준시(UTC)로 준다. 화면에서 `new Date(…).toLocaleString("ko-KR")` 로 바꿔 보여 준다. |
+| 시각이 `2026-…T…+09:00` 처럼 길게 보이거나 9시간 어긋난다 | 서버가 준 글자를 그대로 보여 준 것이다. 화면에서 `new Date(…).toLocaleString("ko-KR")` 로 바꾸면 PC 의 시각(한국 시각)으로 보인다. |
 | `RuntimeError: Directory '…/static' does not exist` | `app/static` 폴더가 없거나 경로가 틀렸다. `ls app/static` 으로 확인한다. |
 
 ## 확인 문제
+
+> 먼저 답을 적는다. 그다음 [`docs/answers.md`](../answers.md)(PDF 는 부록 G)의 10교시와 비교한다.
 
 1. HTML, CSS, 자바스크립트 중 하나를 지웠을 때 각각 어떤 일이 생기는가?
 2. `fetch("/memos", { method: "POST", … })` 를 같은 일을 하는 `curl` 명령으로 바꿔 쓰시오.

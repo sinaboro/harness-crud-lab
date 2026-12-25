@@ -481,10 +481,12 @@ PC 를 껐다 켠 뒤에는 Docker Desktop 을 먼저 실행하고, `C:\harness-
 | `echo ${#OPENROUTER_API_KEY}` 가 `0` | `.env` 를 고친 뒤 컨테이너를 다시 만들지 않았다. **[PS]** `docker compose up -d` 를 실행하고(바뀐 설정이 있으면 컨테이너를 다시 만든다) dev 에 다시 들어간다. 파일 이름이 `.env.txt` 로 저장되지 않았는지도 확인한다. |
 | `ask_ai.py` 가 `401` | 키를 잘못 붙여 넣었다. 앞뒤 공백, 따옴표, 빠진 글자를 확인한다. |
 | `ask_ai.py` 가 `402` | 크레딧이 없거나 키의 한도를 다 썼다. OpenRouter 의 Credits·Keys 화면을 확인한다. |
-| `docker compose up` 중 OpenCode 설치 단계에서 실패 | 인터넷 연결이나 보안 프로그램이 내려받기를 막은 경우다. 다시 실행해 본다. 계속 실패하면 강사에게 알린다. |
+| `docker compose up` 중 OpenCode 설치 단계에서 실패 | 인터넷 연결이나 보안 프로그램이 내려받기를 막은 경우다. ① 같은 명령을 한 번 더 실행한다. ② 회사·학교 인터넷이라면 휴대폰 핫스팟으로 바꿔 다시 한다. ③ 그래도 안 되면 **[PS]** `docker compose --progress plain build dev` 로 전체 과정을 보고, 마지막 10줄을 웹의 AI 채팅에 붙여 원인을 묻는다. |
 | `http://localhost:8000` 이 열리지 않는다 | **[PS]** `docker compose logs app` 을 읽는다. 마지막 줄에 `Uvicorn running on http://0.0.0.0:8000` 이 있어야 한다. |
 
 ## 확인 문제
+
+> 먼저 답을 적는다. 그다음 [`docs/answers.md`](../answers.md)(PDF 는 부록 G)의 2교시와 비교한다.
 
 1. 이미지와 컨테이너의 관계를 붕어빵 말고 다른 비유로 설명하시오.
 2. `docker-compose.yml` 의 `- .:/workspace` 에서 `.` 은 내 PC 의 어느 폴더인가? 그렇게 판단한 근거는?
